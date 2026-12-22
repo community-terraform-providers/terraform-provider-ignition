@@ -1,17 +1,18 @@
 package ignition
 
 import (
+	"context"
 	"encoding/json"
 
 	"github.com/coreos/ignition/v2/config/v3_6/types"
 	"github.com/coreos/vcontext/path"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func dataSourceRaid() *schema.Resource {
 	return &schema.Resource{
-		Exists: resourceRaidExists,
-		Read:   resourceRaidRead,
+		ReadContext: resourceRaidRead,
 		Schema: map[string]*schema.Schema{
 			"name": {
 				Type:     schema.TypeString,
@@ -48,23 +49,14 @@ func dataSourceRaid() *schema.Resource {
 	}
 }
 
-func resourceRaidRead(d *schema.ResourceData, meta interface{}) error {
+func resourceRaidRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	id, err := buildRaid(d)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	d.SetId(id)
 	return nil
-}
-
-func resourceRaidExists(d *schema.ResourceData, meta interface{}) (bool, error) {
-	id, err := buildRaid(d)
-	if err != nil {
-		return false, err
-	}
-
-	return id == d.Id(), nil
 }
 
 func buildRaid(d *schema.ResourceData) (string, error) {

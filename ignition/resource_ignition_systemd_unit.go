@@ -1,17 +1,18 @@
 package ignition
 
 import (
+	"context"
 	"encoding/json"
 
 	"github.com/coreos/ignition/v2/config/v3_6/types"
 	"github.com/coreos/vcontext/path"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func dataSourceSystemdUnit() *schema.Resource {
 	return &schema.Resource{
-		Exists: resourceSystemdUnitExists,
-		Read:   resourceSystemdUnitRead,
+		ReadContext: resourceSystemdUnitRead,
 		Schema: map[string]*schema.Schema{
 			"name": {
 				Type:     schema.TypeString,
@@ -61,23 +62,14 @@ func dataSourceSystemdUnit() *schema.Resource {
 	}
 }
 
-func resourceSystemdUnitRead(d *schema.ResourceData, meta interface{}) error {
+func resourceSystemdUnitRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	id, err := buildSystemdUnit(d)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	d.SetId(id)
 	return nil
-}
-
-func resourceSystemdUnitExists(d *schema.ResourceData, meta interface{}) (bool, error) {
-	id, err := buildSystemdUnit(d)
-	if err != nil {
-		return false, err
-	}
-
-	return id == d.Id(), nil
 }
 
 func buildSystemdUnit(d *schema.ResourceData) (string, error) {

@@ -1,16 +1,17 @@
 package ignition
 
 import (
+	"context"
 	"encoding/json"
 
 	"github.com/coreos/ignition/v2/config/v3_6/types"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func dataSourceKargs() *schema.Resource {
 	return &schema.Resource{
-		Exists: resourceKargsExists,
-		Read:   resourceKargsRead,
+		ReadContext: resourceKargsRead,
 		Schema: map[string]*schema.Schema{
 			"shouldexist": {
 				Type:     schema.TypeList,
@@ -32,23 +33,14 @@ func dataSourceKargs() *schema.Resource {
 	}
 }
 
-func resourceKargsRead(d *schema.ResourceData, meta interface{}) error {
+func resourceKargsRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	id, err := buildKargs(d)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	d.SetId(id)
 	return nil
-}
-
-func resourceKargsExists(d *schema.ResourceData, meta interface{}) (bool, error) {
-	id, err := buildKargs(d)
-	if err != nil {
-		return false, err
-	}
-
-	return id == d.Id(), nil
 }
 
 func buildKargs(d *schema.ResourceData) (string, error) {

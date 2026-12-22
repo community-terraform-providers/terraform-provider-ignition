@@ -451,8 +451,8 @@ func TestIgnitionConfigGroups(t *testing.T) {
 
 func testIgnitionError(t *testing.T, input string, expectedErr *regexp.Regexp) {
 	resource.Test(t, resource.TestCase{
-		IsUnitTest: true,
-		Providers:  testProviders,
+		IsUnitTest:        true,
+		ProviderFactories: testProviderFactories,
 		Steps: []resource.TestStep{
 			{
 				Config:      fmt.Sprintf(testTemplate, input),
@@ -476,8 +476,8 @@ func testIgnition(t *testing.T, input string, assert func(*types.Config) error) 
 	}
 
 	resource.Test(t, resource.TestCase{
-		IsUnitTest: true,
-		Providers:  testProviders,
+		IsUnitTest:        true,
+		ProviderFactories: testProviderFactories,
 		Steps: []resource.TestStep{
 			{
 				Config: fmt.Sprintf(testTemplate, input),

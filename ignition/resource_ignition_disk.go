@@ -1,17 +1,18 @@
 package ignition
 
 import (
+	"context"
 	"encoding/json"
 
 	"github.com/coreos/ignition/v2/config/v3_6/types"
 	"github.com/coreos/vcontext/path"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func dataSourceDisk() *schema.Resource {
 	return &schema.Resource{
-		Exists: resourceDiskExists,
-		Read:   resourceDiskRead,
+		ReadContext: resourceDiskRead,
 		Schema: map[string]*schema.Schema{
 			"device": {
 				Type:     schema.TypeString,
@@ -86,23 +87,14 @@ func dataSourceDisk() *schema.Resource {
 	}
 }
 
-func resourceDiskRead(d *schema.ResourceData, meta interface{}) error {
+func resourceDiskRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	id, err := buildDisk(d)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	d.SetId(id)
 	return nil
-}
-
-func resourceDiskExists(d *schema.ResourceData, meta interface{}) (bool, error) {
-	id, err := buildDisk(d)
-	if err != nil {
-		return false, err
-	}
-
-	return id == d.Id(), nil
 }
 
 func buildDisk(d *schema.ResourceData) (string, error) {

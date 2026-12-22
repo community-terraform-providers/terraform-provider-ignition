@@ -1,17 +1,18 @@
 package ignition
 
 import (
+	"context"
 	"encoding/json"
 
 	"github.com/coreos/ignition/v2/config/v3_6/types"
 	vcontext_path "github.com/coreos/vcontext/path"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func dataSourceFilesystem() *schema.Resource {
 	return &schema.Resource{
-		Exists: resourceFilesystemExists,
-		Read:   resourceFilesystemRead,
+		ReadContext: resourceFilesystemRead,
 		Schema: map[string]*schema.Schema{
 			"device": {
 				Type:     schema.TypeString,
@@ -63,23 +64,14 @@ func dataSourceFilesystem() *schema.Resource {
 	}
 }
 
-func resourceFilesystemRead(d *schema.ResourceData, meta interface{}) error {
+func resourceFilesystemRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	id, err := buildFilesystem(d)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	d.SetId(id)
 	return nil
-}
-
-func resourceFilesystemExists(d *schema.ResourceData, meta interface{}) (bool, error) {
-	id, err := buildFilesystem(d)
-	if err != nil {
-		return false, err
-	}
-
-	return id == d.Id(), nil
 }
 
 func buildFilesystem(d *schema.ResourceData) (string, error) {
