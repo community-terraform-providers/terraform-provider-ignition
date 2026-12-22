@@ -1,10 +1,12 @@
 package ignition
 
 import (
+	"context"
 	"encoding/json"
 
 	"github.com/pkg/errors"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 
 	"github.com/coreos/ignition/v2/config/v3_6/types"
@@ -54,8 +56,7 @@ var configReferenceResource = &schema.Resource{
 
 func dataSourceConfig() *schema.Resource {
 	return &schema.Resource{
-		Exists: resourceIgnitionFileExists,
-		Read:   resourceIgnitionFileRead,
+		ReadContext: resourceIgnitionFileRead,
 		Schema: map[string]*schema.Schema{
 			"disks": {
 				Type:     schema.TypeList,
@@ -138,27 +139,18 @@ func dataSourceConfig() *schema.Resource {
 	}
 }
 
-func resourceIgnitionFileRead(d *schema.ResourceData, meta interface{}) error {
+func resourceIgnitionFileRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	rendered, err := renderConfig(d)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	if err := d.Set("rendered", rendered); err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	d.SetId(hash(rendered))
 	return nil
-}
-
-func resourceIgnitionFileExists(d *schema.ResourceData, meta interface{}) (bool, error) {
-	rendered, err := renderConfig(d)
-	if err != nil {
-		return false, err
-	}
-
-	return hash(rendered) == d.Id(), nil
 }
 
 func renderConfig(d *schema.ResourceData) (string, error) {

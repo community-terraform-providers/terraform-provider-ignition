@@ -1,19 +1,20 @@
 package ignition
 
 import (
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
 
 	"github.com/coreos/ignition/v2/config/v3_6/types"
 	"github.com/coreos/vcontext/path"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func dataSourceFile() *schema.Resource {
 	return &schema.Resource{
-		Exists: resourceFileExists,
-		Read:   resourceFileRead,
+		ReadContext: resourceFileRead,
 		Schema: map[string]*schema.Schema{
 			"path": {
 				Type:     schema.TypeString,
@@ -104,23 +105,14 @@ func dataSourceFile() *schema.Resource {
 	}
 }
 
-func resourceFileRead(d *schema.ResourceData, meta interface{}) error {
+func resourceFileRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	id, err := buildFile(d)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	d.SetId(id)
 	return nil
-}
-
-func resourceFileExists(d *schema.ResourceData, meta interface{}) (bool, error) {
-	id, err := buildFile(d)
-	if err != nil {
-		return false, err
-	}
-
-	return id == d.Id(), nil
 }
 
 func buildFile(d *schema.ResourceData) (string, error) {

@@ -1,17 +1,18 @@
 package ignition
 
 import (
+	"context"
 	"encoding/json"
 
 	"github.com/coreos/ignition/v2/config/v3_6/types"
 	"github.com/coreos/vcontext/path"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func dataSourceDirectory() *schema.Resource {
 	return &schema.Resource{
-		Exists: resourceDirectoryExists,
-		Read:   resourceDirectoryRead,
+		ReadContext: resourceDirectoryRead,
 		Schema: map[string]*schema.Schema{
 			"path": {
 				Type:     schema.TypeString,
@@ -61,23 +62,14 @@ func dataSourceDirectory() *schema.Resource {
 	}
 }
 
-func resourceDirectoryRead(d *schema.ResourceData, meta interface{}) error {
+func resourceDirectoryRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	id, err := buildDirectory(d)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	d.SetId(id)
 	return nil
-}
-
-func resourceDirectoryExists(d *schema.ResourceData, meta interface{}) (bool, error) {
-	id, err := buildDirectory(d)
-	if err != nil {
-		return false, err
-	}
-
-	return id == d.Id(), nil
 }
 
 func buildDirectory(d *schema.ResourceData) (string, error) {

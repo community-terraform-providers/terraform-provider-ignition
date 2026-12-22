@@ -6,8 +6,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-var testProviders = map[string]*schema.Provider{
-	"ignition": Provider(),
+var testProviderFactories = map[string]func() (*schema.Provider, error){
+	"ignition": func() (*schema.Provider, error) { return Provider(), nil },
 }
 
 func TestProvider(t *testing.T) {

@@ -1,18 +1,19 @@
 package ignition
 
 import (
+	"context"
 	"encoding/json"
 
 	"github.com/coreos/ignition/v2/config/v3_6/types"
 	"github.com/coreos/ignition/v2/config/validate"
 	"github.com/coreos/vcontext/path"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func dataSourceLink() *schema.Resource {
 	return &schema.Resource{
-		Exists: resourceLinkExists,
-		Read:   resourceLinkRead,
+		ReadContext: resourceLinkRead,
 		Schema: map[string]*schema.Schema{
 			"path": {
 				Type:     schema.TypeString,
@@ -67,23 +68,14 @@ func dataSourceLink() *schema.Resource {
 	}
 }
 
-func resourceLinkRead(d *schema.ResourceData, meta interface{}) error {
+func resourceLinkRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	id, err := buildLink(d)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	d.SetId(id)
 	return nil
-}
-
-func resourceLinkExists(d *schema.ResourceData, meta interface{}) (bool, error) {
-	id, err := buildLink(d)
-	if err != nil {
-		return false, err
-	}
-
-	return id == d.Id(), nil
 }
 
 func buildLink(d *schema.ResourceData) (string, error) {

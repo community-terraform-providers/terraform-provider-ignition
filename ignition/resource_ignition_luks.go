@@ -1,17 +1,18 @@
 package ignition
 
 import (
+	"context"
 	"encoding/json"
 
 	"github.com/coreos/ignition/v2/config/v3_6/types"
 	vcontext_path "github.com/coreos/vcontext/path"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func dataSourceLuks() *schema.Resource {
 	return &schema.Resource{
-		Exists: resourceLuksExists,
-		Read:   resourceLuksRead,
+		ReadContext: resourceLuksRead,
 		Schema: map[string]*schema.Schema{
 			"clevis": {
 				Type:     schema.TypeList,
@@ -139,23 +140,14 @@ func dataSourceLuks() *schema.Resource {
 	}
 }
 
-func resourceLuksRead(d *schema.ResourceData, meta interface{}) error {
+func resourceLuksRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	id, err := buildLuks(d)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	d.SetId(id)
 	return nil
-}
-
-func resourceLuksExists(d *schema.ResourceData, meta interface{}) (bool, error) {
-	id, err := buildLuks(d)
-	if err != nil {
-		return false, err
-	}
-
-	return id == d.Id(), nil
 }
 
 func buildLuks(d *schema.ResourceData) (string, error) {
