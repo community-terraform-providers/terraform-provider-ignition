@@ -41,7 +41,7 @@ func TestIgnitionGroup(t *testing.T) {
 		}
 
 		if g.Gid == nil || *g.Gid != 42 {
-			return fmt.Errorf("gid, found %q", *g.Gid)
+			return fmt.Errorf("gid, found %d", *g.Gid)
 		}
 
 		g = c.Passwd.Groups[1]

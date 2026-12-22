@@ -51,15 +51,15 @@ func TestIgnitionDirectory(t *testing.T) {
 		}
 
 		if int(*f.Mode) != 420 {
-			return fmt.Errorf("mode, found %q", *f.Mode)
+			return fmt.Errorf("mode, found %d", *f.Mode)
 		}
 
 		if *f.User.ID != 42 {
-			return fmt.Errorf("uid, found %q", *f.User.ID)
+			return fmt.Errorf("uid, found %d", *f.User.ID)
 		}
 
 		if *f.Group.ID != 84 {
-			return fmt.Errorf("gid, found %q", *f.Group.ID)
+			return fmt.Errorf("gid, found %d", *f.Group.ID)
 		}
 
 		f = c.Storage.Directories[1]
@@ -81,7 +81,7 @@ func TestIgnitionDirectory(t *testing.T) {
 		}
 
 		if int(*f.Mode) != 420 {
-			return fmt.Errorf("mode, found %q", *f.Mode)
+			return fmt.Errorf("mode, found %d", *f.Mode)
 		}
 
 		if *f.User.Name != "foo" {
