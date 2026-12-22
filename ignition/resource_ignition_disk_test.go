@@ -46,11 +46,11 @@ func TestIgnitionDisk(t *testing.T) {
 		}
 
 		if int(*p.SizeMiB) != 42 {
-			return fmt.Errorf("partition.0.sizemib, found %q", *p.SizeMiB)
+			return fmt.Errorf("partition.0.sizemib, found %d", *p.SizeMiB)
 		}
 
 		if int(*p.StartMiB) != 2048 {
-			return fmt.Errorf("partition.0.start, found %q", *p.StartMiB)
+			return fmt.Errorf("partition.0.start, found %d", *p.StartMiB)
 		}
 
 		if string(*p.TypeGUID) != "01234567-89AB-CDEF-EDCB-A98765432101" {

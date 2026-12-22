@@ -40,7 +40,7 @@ func TestIgnitionRaid(t *testing.T) {
 		}
 
 		if *a.Spares != 42 {
-			return fmt.Errorf("spares, found %q", *a.Spares)
+			return fmt.Errorf("spares, found %d", *a.Spares)
 		}
 
 		if len(a.Options) != 1 || a.Options[0] != "--bitmap=internal" {

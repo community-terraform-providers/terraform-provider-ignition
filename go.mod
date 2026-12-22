@@ -1,6 +1,6 @@
 module github.com/community-terraform-providers/terraform-provider-ignition/v2
 
-go 1.25.8
+go 1.26.12
 
 require (
 	github.com/coreos/ignition/v2 v2.26.0
