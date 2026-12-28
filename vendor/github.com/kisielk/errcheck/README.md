@@ -27,7 +27,7 @@ For such analysis and more, please see [staticcheck](https://staticcheck.dev/).
 
     go install github.com/kisielk/errcheck@latest
 
-errcheck requires Go 1.22 or newer.
+errcheck requires Go 1.25 or newer.
 
 ## Use
 
@@ -58,6 +58,8 @@ blank identifier. It takes no arguments.
 The `-abspath` flag prints the absolute paths to files with unchecked errors.
 
 The `-mod` flag sets the module download mode to use: `readonly` or `vendor`.
+ 
+The `-version` flag prints the version of errcheck and exits.
 
 ### go/analysis
 
